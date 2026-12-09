@@ -1,0 +1,15 @@
+# Node.js / React
+node_modules/
+frontend/dist/
+
+# PDF files
+*.pdf
+
+# Environment & IDE files
+.env
+.vscode/
+.idea/
+
+# Java / Spring Boot (for when you add backend/)
+backend/target/
+*.log
