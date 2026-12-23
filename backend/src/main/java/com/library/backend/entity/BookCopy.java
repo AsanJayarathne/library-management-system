@@ -38,25 +38,25 @@ public class BookCopy {
     @Column(nullable = false, length = 20)
     private CopyStatus status = CopyStatus.AVAILABLE;
 
-    public Long getId() { 
-        return id; 
+    public Long getId() {
+        return id;
     }
-    public Book getBook() { 
-        return book; 
+    public Book getBook() {
+        return book;
     }
-    public void setBook(Book book) { 
-        this.book = book; 
+    public void setBook(Book book) {
+        this.book = book;
     }
-    public String getAccessionNumber() { 
-        return accessionNumber; 
+    public String getAccessionNumber() {
+        return accessionNumber;
     }
     public void setAccessionNumber(String accessionNumber) { 
         this.accessionNumber = accessionNumber;
     }
-    public CopyStatus getStatus() { 
-        return status; 
+    public CopyStatus getStatus() {
+        return status;
     }
-    public void setStatus(CopyStatus status) { 
-        this.status = status; 
+    public void setStatus(CopyStatus status) {
+        this.status = status;
     }
 }
