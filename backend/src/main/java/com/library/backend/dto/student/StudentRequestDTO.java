@@ -1,7 +1,7 @@
 package com.library.backend.dto.student;
 
-import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 
 public class StudentRequestDTO {
 
@@ -9,10 +9,11 @@ public class StudentRequestDTO {
     private String username;
 
     @NotBlank(message = "Email is required")
-    @Email(message = "Invalid email format")
+    @Pattern(regexp = "^[a-zA-Z]{2,4}[0-9]{2}(00[1-9]|0[1-9][0-9]|100)@std\\.uwu\\.ac\\.lk$", message = "Invalid university email address")
     private String email;
 
     @NotBlank(message = "Student ID is required")
+    @Pattern(regexp = "^UWU/[A-Z]{2,4}/[0-9]{2}/(?!000)[0-9]{3}$", message = "Invalid Student ID")
     private String studentId;
 
     @NotBlank(message = "Full name is required")
@@ -22,11 +23,11 @@ public class StudentRequestDTO {
     private String department;
 
     @NotBlank(message = "Phone number is required")
+    @Pattern(regexp = "^0[0-9]{9}$", message = "Invalid phone number")
     private String phone;
 
     private Boolean isActive;
 
-    
     public String getUsername() { return username; }
     public void setUsername(String username) { this.username = username; }
 
