@@ -44,6 +44,7 @@ public class Borrowing {
     @Column(nullable = false, length = 20)
     private BorrowingStatus status = BorrowingStatus.BORROWED;
 
+    //getters and setters
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 
