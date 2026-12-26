@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import DashboardLayout from './components/DashboardLayout';
 import LibrarianDashboard from './pages/librarian/LibrarianDashboard';
 import StudentDashboard from './pages/student/StudentDashboard';
+import StudentManagement from './pages/librarian/StudentManagement';
 
 function App() {
   // Temporary preview user until AuthContext is connected
@@ -28,7 +29,8 @@ function App() {
           <Route path="/librarian/books" element={<div>Book Management</div>} />
           <Route path="/librarian/categories" element={<div>Category Management</div>} />
           <Route path="/librarian/copies" element={<div>Book Copies Management</div>} />
-          <Route path="/librarian/students" element={<div>Student Management</div>} />
+          <Route path="/librarian/students" element={<StudentManagement />} />
+
           <Route path="/librarian/borrowings" element={<div>Borrowing &amp; Returns</div>} />
 
           {/* Student Routes */}
