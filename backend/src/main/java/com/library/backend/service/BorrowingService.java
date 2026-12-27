@@ -17,11 +17,13 @@ import java.util.List;
 @Service
 public class BorrowingService {
 
+    // Library borrowing policy constants
     private static final int MAX_ACTIVE_BOOKS = 3;
     private static final int DEFAULT_BORROWING_DAYS = 14;
     private static final List<BorrowingStatus> ACTIVE_STATUSES =
             List.of(BorrowingStatus.BORROWED, BorrowingStatus.OVERDUE);
 
+    // Repository dependencies injected by Spring
     private final BorrowingRepository borrowingRepository;
     private final StudentRepository studentRepository;
     private final BookCopyRepository bookCopyRepository;
@@ -40,6 +42,7 @@ public class BorrowingService {
 
     @Transactional
     public BorrowingResponse issueBook(IssueBookRequest request, String librarianUsername) {
+        // Validate student exists, is active, and has not reached the 3-book limit
         Student student = studentRepository.findById(request.getStudentId())
                 .orElseThrow(() -> new BusinessRuleException(HttpStatus.NOT_FOUND, "Student not found"));
 
@@ -53,6 +56,7 @@ public class BorrowingService {
                     "Student has reached the maximum limit of " + MAX_ACTIVE_BOOKS + " borrowed books");
         }
 
+        // Validate physical book copy is available and look up the issuing librarian
         BookCopy copy = bookCopyRepository.findById(request.getBookCopyId())
                 .orElseThrow(() -> new BusinessRuleException(HttpStatus.NOT_FOUND, "Book copy not found"));
 
@@ -64,6 +68,7 @@ public class BorrowingService {
         User librarian = userRepository.findByUsername(librarianUsername)
                 .orElseThrow(() -> new BusinessRuleException(HttpStatus.NOT_FOUND, "Librarian account not found"));
 
+        // Calculate due date (default 14 days) and update both tables atomically
         LocalDate today = LocalDate.now();
         LocalDate dueDate = request.getDueDate() != null ? request.getDueDate() : today.plusDays(DEFAULT_BORROWING_DAYS);
         if (dueDate.isBefore(today)) {
@@ -84,6 +89,7 @@ public class BorrowingService {
         return toResponse(borrowingRepository.save(borrowing));
     }
 
+    // Map Borrowing entity to safe BorrowingResponse DTO (and compute overdue status dynamically)
     private BorrowingResponse toResponse(Borrowing b) {
         BorrowingResponse dto = new BorrowingResponse();
         dto.setId(b.getId());
