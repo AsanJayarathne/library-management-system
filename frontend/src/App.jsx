@@ -3,9 +3,11 @@ import DashboardLayout from './components/DashboardLayout';
 import LibrarianDashboard from './pages/librarian/LibrarianDashboard';
 import StudentDashboard from './pages/student/StudentDashboard';
 import StudentManagement from './pages/librarian/StudentManagement';
+import CategoryManagement from './pages/librarian/CategoryManagement';
+import BookCopyManagement from './pages/librarian/BookCopyManagement';
 
 function App() {
-  // Temporary preview user until AuthContext is connected
+  //temporary preview user until AuthContext is connected
   const previewUser = {
     name: 'Dr. Evelyn Harper',
     subtitle: 'Head Librarian',
@@ -27,8 +29,8 @@ function App() {
           {/* Librarian Routes */}
           <Route path="/librarian/dashboard" element={<LibrarianDashboard />} />
           <Route path="/librarian/books" element={<div>Book Management</div>} />
-          <Route path="/librarian/categories" element={<div>Category Management</div>} />
-          <Route path="/librarian/copies" element={<div>Book Copies Management</div>} />
+          <Route path="/librarian/categories" element={<CategoryManagement />} />
+          <Route path="/librarian/copies" element={<BookCopyManagement />} />
           <Route path="/librarian/students" element={<StudentManagement />} />
 
           <Route path="/librarian/borrowings" element={<div>Borrowing &amp; Returns</div>} />
