@@ -17,11 +17,13 @@ import java.util.List;
 @Service
 public class BorrowingService {
 
+    // Library borrowing policy constants
     private static final int MAX_ACTIVE_BOOKS = 3;
     private static final int DEFAULT_BORROWING_DAYS = 14;
     private static final List<BorrowingStatus> ACTIVE_STATUSES =
             List.of(BorrowingStatus.BORROWED, BorrowingStatus.OVERDUE);
 
+    // Repository dependencies injected by Spring
     private final BorrowingRepository borrowingRepository;
     private final StudentRepository studentRepository;
     private final BookCopyRepository bookCopyRepository;
@@ -40,6 +42,7 @@ public class BorrowingService {
 
     @Transactional
     public BorrowingResponse issueBook(IssueBookRequest request, String librarianUsername) {
+        // Validate student exists, is active, and has not reached the 3-book limit
         Student student = studentRepository.findById(request.getStudentId())
                 .orElseThrow(() -> new BusinessRuleException(HttpStatus.NOT_FOUND, "Student not found"));
 
@@ -53,6 +56,7 @@ public class BorrowingService {
                     "Student has reached the maximum limit of " + MAX_ACTIVE_BOOKS + " borrowed books");
         }
 
+        // Validate physical book copy is available and look up the issuing librarian
         BookCopy copy = bookCopyRepository.findById(request.getBookCopyId())
                 .orElseThrow(() -> new BusinessRuleException(HttpStatus.NOT_FOUND, "Book copy not found"));
 
@@ -64,6 +68,7 @@ public class BorrowingService {
         User librarian = userRepository.findByUsername(librarianUsername)
                 .orElseThrow(() -> new BusinessRuleException(HttpStatus.NOT_FOUND, "Librarian account not found"));
 
+        // Calculate due date (default 14 days) and update both tables atomically
         LocalDate today = LocalDate.now();
         LocalDate dueDate = request.getDueDate() != null ? request.getDueDate() : today.plusDays(DEFAULT_BORROWING_DAYS);
         if (dueDate.isBefore(today)) {
@@ -84,6 +89,63 @@ public class BorrowingService {
         return toResponse(borrowingRepository.save(borrowing));
     }
 
+    // Process a book return, preserve the borrowing record, and make the physical copy available again
+    @Transactional
+    public BorrowingResponse returnBook(Long borrowingId) {
+        Borrowing borrowing = borrowingRepository.findById(borrowingId)
+                .orElseThrow(() -> new BusinessRuleException(HttpStatus.NOT_FOUND, "Borrowing record not found"));
+
+        if (borrowing.getStatus() == BorrowingStatus.RETURNED) {
+            throw new BusinessRuleException(HttpStatus.CONFLICT, "This book has already been returned");
+        }
+
+        borrowing.setReturnedDate(LocalDate.now());
+        borrowing.setStatus(BorrowingStatus.RETURNED);
+
+        BookCopy copy = borrowing.getBookCopy();
+        copy.setStatus(CopyStatus.AVAILABLE);
+        bookCopyRepository.save(copy);
+
+        return toResponse(borrowingRepository.save(borrowing));
+    }
+
+    // Librarian: fetch all borrowing records or filter by status
+    @Transactional(readOnly = true)
+    public List<BorrowingResponse> getAllBorrowings(BorrowingStatus status) {
+        List<Borrowing> list = (status == null)
+                ? borrowingRepository.findAllByOrderByBorrowedDateDesc()
+                : borrowingRepository.findByStatusOrderByDueDateAsc(status);
+        return list.stream().map(this::toResponse).toList();
+    }
+
+    // Librarian: fetch active BORROWED records whose due date has passed
+    @Transactional(readOnly = true)
+    public List<BorrowingResponse> getOverdueBorrowings() {
+        return borrowingRepository.findByStatusAndDueDateBefore(BorrowingStatus.BORROWED, LocalDate.now())
+                .stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
+    // Student: fetch currently borrowed books (BORROWED or OVERDUE)
+    @Transactional(readOnly = true)
+    public List<BorrowingResponse> getMyCurrentBorrowings(Long studentId) {
+        return borrowingRepository.findByStudentIdAndStatusInOrderByDueDateAsc(studentId, ACTIVE_STATUSES)
+                .stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
+    // Student: fetch complete borrowing and return history
+    @Transactional(readOnly = true)
+    public List<BorrowingResponse> getMyBorrowingHistory(Long studentId) {
+        return borrowingRepository.findByStudentIdOrderByBorrowedDateDesc(studentId)
+                .stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
+    // Map Borrowing entity to safe BorrowingResponse DTO (and compute overdue status dynamically)
     private BorrowingResponse toResponse(Borrowing b) {
         BorrowingResponse dto = new BorrowingResponse();
         dto.setId(b.getId());
