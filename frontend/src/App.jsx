@@ -5,6 +5,9 @@ import StudentDashboard from './pages/student/StudentDashboard';
 import StudentManagement from './pages/librarian/StudentManagement';
 import CategoryManagement from './pages/librarian/CategoryManagement';
 import BookCopyManagement from './pages/librarian/BookCopyManagement';
+import BorrowingReturns from './pages/librarian/BorrowingReturns';
+import MyBorrowedBooks from './pages/student/MyBorrowedBooks';
+import MyBorrowingHistory from './pages/student/MyBorrowingHistory';
 
 function App() {
   //temporary preview user until AuthContext is connected
@@ -33,13 +36,13 @@ function App() {
           <Route path="/librarian/copies" element={<BookCopyManagement />} />
           <Route path="/librarian/students" element={<StudentManagement />} />
 
-          <Route path="/librarian/borrowings" element={<div>Borrowing &amp; Returns</div>} />
+          <Route path="/librarian/borrowings" element={<BorrowingReturns />} />
 
           {/* Student Routes */}
           <Route path="/student/dashboard" element={<StudentDashboard />} />
           <Route path="/student/catalogue" element={<div>Book Catalogue</div>} />
-          <Route path="/student/borrowed" element={<div>My Borrowed Books</div>} />
-          <Route path="/student/history" element={<div>My Borrowing History</div>} />
+          <Route path="/student/borrowed" element={<MyBorrowedBooks />} />
+          <Route path="/student/history" element={<MyBorrowingHistory />} />
           <Route path="/change-password" element={<div>Change Password</div>} />
         </Route>
 
