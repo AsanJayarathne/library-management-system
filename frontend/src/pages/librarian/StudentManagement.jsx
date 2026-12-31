@@ -1,8 +1,6 @@
-import React, { useState, useEffect } from "react";
-import axios from "axios";
+import { useCallback, useState, useEffect } from "react";
+import { createStudent, getStudents, updateStudent } from "../../api/studentApi";
 import StudentFormModal from "../../components/StudentFormModal";
-
-const API_BASE_URL = "http://localhost:8080/api/students";
 
 const StudentManagement = () => {
   const [students, setStudents] = useState([]);
@@ -25,25 +23,23 @@ const StudentManagement = () => {
   const [createdCredentials, setCreatedCredentials] = useState(null);
   const [copied, setCopied] = useState(false);
 
-  const fetchStudents = async (search = "") => {
-    try {
-      setLoading(true);
-      const url = search
-        ? `${API_BASE_URL}?search=${encodeURIComponent(search)}`
-        : API_BASE_URL;
-      const response = await axios.get(url);
-      setStudents(response.data);
-      setError("");
-    } catch (err) {
-      setError("Failed to load students. Make sure the backend server is running.");
-    } finally {
-      setLoading(false);
-    }
-  };
+  const fetchStudents = useCallback((search = "") => {
+    getStudents(search)
+      .then((response) => {
+        setStudents(response.data);
+        setError("");
+      })
+      .catch((err) => {
+        setError(err.response?.data?.message || "Failed to load students. Make sure the backend server is running.");
+      })
+      .finally(() => {
+        setLoading(false);
+      });
+  }, []);
 
   useEffect(() => {
     fetchStudents();
-  }, []);
+  }, [fetchStudents]);
 
   const handleSearchChange = (e) => {
     const value = e.target.value;
@@ -124,11 +120,11 @@ const StudentManagement = () => {
 
     try {
       if (editingStudent) {
-        await axios.put(`${API_BASE_URL}/${editingStudent.id}`, cleanedData);
+        await updateStudent(editingStudent.id, cleanedData);
         setIsModalOpen(false);
         fetchStudents(searchQuery);
       } else {
-        const response = await axios.post(API_BASE_URL, cleanedData);
+        const response = await createStudent(cleanedData);
         setIsModalOpen(false);
         setCreatedCredentials({
           username: response.data.username,
@@ -154,9 +150,9 @@ const StudentManagement = () => {
         phone: student.phone,
         isActive: !student.isActive,
       };
-      await axios.put(`${API_BASE_URL}/${student.id}`, updatedPayload);
+      await updateStudent(student.id, updatedPayload);
       fetchStudents(searchQuery);
-    } catch (err) {
+    } catch {
       alert("Failed to update account status.");
     }
   };
