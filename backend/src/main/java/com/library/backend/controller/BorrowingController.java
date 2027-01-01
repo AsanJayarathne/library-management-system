@@ -6,6 +6,7 @@ import com.library.backend.entity.enums.BorrowingStatus;
 import com.library.backend.service.BorrowingService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.security.Principal;
@@ -52,7 +53,19 @@ public class BorrowingController {
         return borrowingService.getOverdueBorrowings();
     }
 
-    // View currently borrowed books for a student
+    // Logged-in student: view my currently borrowed books
+    @GetMapping("/my/current")
+    public List<BorrowingResponse> getMyCurrent(Authentication authentication) {
+        return borrowingService.getCurrentBorrowingsForUser(authentication.getName());
+    }
+
+    // Logged-in student: view my complete borrowing history
+    @GetMapping("/my/history")
+    public List<BorrowingResponse> getMyHistory(Authentication authentication) {
+        return borrowingService.getBorrowingHistoryForUser(authentication.getName());
+    }
+
+    // Librarian: view currently borrowed books for a student
     @GetMapping("/student/{studentId}/current")
     public List<BorrowingResponse> getMyCurrentBorrowings(@PathVariable Long studentId) {
         return borrowingService.getMyCurrentBorrowings(studentId);

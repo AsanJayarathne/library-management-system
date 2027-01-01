@@ -58,7 +58,7 @@ public class SecurityConfig {
                 .requestMatchers("/api/auth/me", "/api/auth/change-password").authenticated()
                 .requestMatchers("/api/dashboard/librarian").hasRole("LIBRARIAN")
                 .requestMatchers("/api/dashboard/student").hasRole("STUDENT")
-                .requestMatchers("/api/borrowings/my/**", "/api/borrowings/student/**").hasRole("STUDENT")
+                .requestMatchers("/api/borrowings/my/**").hasRole("STUDENT")
                 .requestMatchers("/api/borrowings/**").hasRole("LIBRARIAN")
                 .requestMatchers("/api/students/**").hasRole("LIBRARIAN")
                 .requestMatchers(HttpMethod.GET, "/api/books/**", "/api/categories/**").authenticated()

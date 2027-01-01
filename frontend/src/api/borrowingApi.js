@@ -13,10 +13,16 @@ export const getAllBorrowings = (status) =>
 // View all overdue borrowings
 export const getOverdueBorrowings = () => axiosClient.get('/borrowings/overdue');
 
-// View currently borrowed books for a student
+// Logged-in student: view my currently borrowed books
+export const getMyCurrentBorrowings = () => axiosClient.get('/borrowings/my/current');
+
+// Logged-in student: view my complete borrowing history
+export const getMyBorrowingHistory = () => axiosClient.get('/borrowings/my/history');
+
+// Librarian: view currently borrowed books for a student
 export const getStudentCurrentBorrowings = (studentId) =>
   axiosClient.get(`/borrowings/student/${studentId}/current`);
 
-// View complete borrowing history for a student
+// Librarian: view complete borrowing history for a student
 export const getStudentBorrowingHistory = (studentId) =>
   axiosClient.get(`/borrowings/student/${studentId}/history`);

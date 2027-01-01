@@ -1,24 +1,21 @@
 import { useEffect, useState } from 'react';
 import { History, Search } from 'lucide-react';
 import { errorMessage } from '../../api/axiosClient';
-import { getStudentBorrowingHistory } from '../../api/borrowingApi';
+import { getMyBorrowingHistory } from '../../api/borrowingApi';
 import StatusBadge from '../../components/StatusBadge';
 
-export default function MyBorrowingHistory({ studentId: propStudentId }) {
+export default function MyBorrowingHistory() {
   const [history, setHistory] = useState([]);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  const savedUser = JSON.parse(localStorage.getItem('user') || '{}');
-  const studentId = propStudentId || savedUser.studentId || 1;
-
   useEffect(() => {
     const loadHistory = async () => {
       try {
         setLoading(true);
-        const res = await getStudentBorrowingHistory(studentId);
+        const res = await getMyBorrowingHistory();
         setHistory(res.data);
         setError('');
       } catch (err) {
@@ -28,7 +25,7 @@ export default function MyBorrowingHistory({ studentId: propStudentId }) {
       }
     };
     loadHistory();
-  }, [studentId]);
+  }, []);
 
   const filtered = history.filter((b) => {
     const matchesStatus = !statusFilter || b.status === statusFilter;
