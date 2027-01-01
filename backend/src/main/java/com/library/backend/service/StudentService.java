@@ -5,8 +5,10 @@ import com.library.backend.dto.student.StudentResponseDTO;
 import com.library.backend.entity.Student;
 import com.library.backend.entity.User;
 import com.library.backend.entity.enums.Role;
+import com.library.backend.exception.BusinessRuleException;
 import com.library.backend.repository.StudentRepository;
 import com.library.backend.repository.UserRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -33,13 +35,13 @@ public class StudentService {
     @Transactional
     public StudentResponseDTO createStudent(StudentRequestDTO request) {
         if (userRepository.existsByUsername(request.getUsername())) {
-            throw new RuntimeException("Username already exists");
+            throw new BusinessRuleException(HttpStatus.CONFLICT, "Username already exists");
         }
         if (userRepository.existsByEmail(request.getEmail())) {
-            throw new RuntimeException("Email already exists");
+            throw new BusinessRuleException(HttpStatus.CONFLICT, "Email already exists");
         }
         if (studentRepository.existsByStudentId(request.getStudentId())) {
-            throw new RuntimeException("Student ID already exists");
+            throw new BusinessRuleException(HttpStatus.CONFLICT, "Student ID already exists");
         }
 
         String rawTempPassword = generateTempPassword(8);
@@ -83,22 +85,22 @@ public class StudentService {
 
     public StudentResponseDTO getStudentById(Long id) {
         Student student = studentRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Student not found with id: " + id));
+                .orElseThrow(() -> new BusinessRuleException(HttpStatus.NOT_FOUND, "Student not found with id: " + id));
         return mapToResponse(student);
     }
 
     @Transactional
     public StudentResponseDTO updateStudent(Long id, StudentRequestDTO request) {
         Student student = studentRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Student not found with id: " + id));
+                .orElseThrow(() -> new BusinessRuleException(HttpStatus.NOT_FOUND, "Student not found with id: " + id));
 
         User user = student.getUser();
 
-        if (!user.getEmail().equals(request.getEmail()) && userRepository.existsByEmail(request.getEmail())) {
-            throw new RuntimeException("Email already exists");
+        if (!user.getEmail().equalsIgnoreCase(request.getEmail()) && userRepository.existsByEmail(request.getEmail())) {
+            throw new BusinessRuleException(HttpStatus.CONFLICT, "Email already exists");
         }
-        if (!student.getStudentId().equals(request.getStudentId()) && studentRepository.existsByStudentId(request.getStudentId())) {
-            throw new RuntimeException("Student ID already exists");
+        if (!student.getStudentId().equalsIgnoreCase(request.getStudentId()) && studentRepository.existsByStudentId(request.getStudentId())) {
+            throw new BusinessRuleException(HttpStatus.CONFLICT, "Student ID already exists");
         }
 
         user.setEmail(request.getEmail());

@@ -15,6 +15,14 @@ public interface BookCopyRepository extends JpaRepository<BookCopy, Long> {
 
     boolean existsByAccessionNumberIgnoreCaseAndIdNot(String accessionNumber, Long id);
 
+    boolean existsByBookId(Long bookId);
+
+    long countByBookId(Long bookId);
+
+    long countByBookIdAndStatus(Long bookId, CopyStatus status);
+
+    long countByStatus(CopyStatus status);
+
     // JPQL (works on Java classes, not SQL tables). A null filter is ignored.
     @Query("""
             select c from BookCopy c join fetch c.book b
