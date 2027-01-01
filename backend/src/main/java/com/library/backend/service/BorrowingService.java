@@ -127,6 +127,25 @@ public class BorrowingService {
                 .toList();
     }
 
+    // Student: fetch currently borrowed books for the logged-in user
+    @Transactional(readOnly = true)
+    public List<BorrowingResponse> getCurrentBorrowingsForUser(String username) {
+        Student student = findStudentByUsername(username);
+        return getMyCurrentBorrowings(student.getId());
+    }
+
+    // Student: fetch complete borrowing history for the logged-in user
+    @Transactional(readOnly = true)
+    public List<BorrowingResponse> getBorrowingHistoryForUser(String username) {
+        Student student = findStudentByUsername(username);
+        return getMyBorrowingHistory(student.getId());
+    }
+
+    private Student findStudentByUsername(String username) {
+        return studentRepository.findByUserUsername(username)
+                .orElseThrow(() -> new BusinessRuleException(HttpStatus.NOT_FOUND, "Student profile not found"));
+    }
+
     // Student: fetch currently borrowed books (BORROWED or OVERDUE)
     @Transactional(readOnly = true)
     public List<BorrowingResponse> getMyCurrentBorrowings(Long studentId) {

@@ -1,25 +1,21 @@
 import { useEffect, useState } from 'react';
 import { BookMarked, CalendarClock } from 'lucide-react';
 import { errorMessage } from '../../api/axiosClient';
-import { getStudentCurrentBorrowings } from '../../api/borrowingApi';
+import { getMyCurrentBorrowings } from '../../api/borrowingApi';
 import StatusBadge from '../../components/StatusBadge';
 
 const MAX_BOOKS = 3;
 
-export default function MyBorrowedBooks({ studentId: propStudentId }) {
+export default function MyBorrowedBooks() {
   const [borrowings, setBorrowings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-
-  // Use prop, logged-in user from localStorage, or fallback 1 for local preview
-  const savedUser = JSON.parse(localStorage.getItem('user') || '{}');
-  const studentId = propStudentId || savedUser.studentId || 1;
 
   useEffect(() => {
     const loadCurrent = async () => {
       try {
         setLoading(true);
-        const res = await getStudentCurrentBorrowings(studentId);
+        const res = await getMyCurrentBorrowings();
         setBorrowings(res.data);
         setError('');
       } catch (err) {
@@ -29,7 +25,7 @@ export default function MyBorrowedBooks({ studentId: propStudentId }) {
       }
     };
     loadCurrent();
-  }, [studentId]);
+  }, []);
 
   const getDueNote = (dueDateStr) => {
     const today = new Date();
