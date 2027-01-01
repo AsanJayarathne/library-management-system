@@ -4,6 +4,8 @@ import com.library.backend.entity.*;
 import com.library.backend.entity.enums.CopyStatus;
 import com.library.backend.entity.enums.Role;
 import com.library.backend.repository.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -12,6 +14,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Component
 public class DataSeeder implements CommandLineRunner {
+
+    private static final Logger log = LoggerFactory.getLogger(DataSeeder.class);
 
     private final UserRepository userRepository;
     private final StudentRepository studentRepository;
@@ -23,11 +27,17 @@ public class DataSeeder implements CommandLineRunner {
     @Value("${app.seed.admin.username:admin}")
     private String adminUsername;
 
-    @Value("${app.seed.admin.password:admin123}")
+    @Value("${app.seed.admin.password:}")
     private String adminPassword;
 
     @Value("${app.seed.admin.email:librarian@uwu.ac.lk}")
     private String adminEmail;
+
+    @Value("${app.seed.sample-data:false}")
+    private boolean seedSampleData;
+
+    @Value("${app.seed.student.password:}")
+    private String sampleStudentPassword;
 
     public DataSeeder(
             UserRepository userRepository,
@@ -55,6 +65,10 @@ public class DataSeeder implements CommandLineRunner {
         if (userRepository.existsByRole(Role.LIBRARIAN)) {
             return;
         }
+        if (adminPassword == null || adminPassword.isBlank()) {
+            throw new IllegalStateException(
+                    "SPRING_SECURITY_USER_PASSWORD must be set in .env to create the initial librarian account");
+        }
         User admin = new User();
         admin.setUsername(adminUsername);
         admin.setEmail(adminEmail);
@@ -66,6 +80,9 @@ public class DataSeeder implements CommandLineRunner {
     }
 
     private void seedSampleLibraryData() {
+        if (!seedSampleData) {
+            return;
+        }
         if (categoryRepository.count() == 0 && bookRepository.count() == 0) {
             Category cs = createCategory("Computer Science", "Algorithms, software engineering, and programming");
             Category math = createCategory("Mathematics", "Calculus, linear algebra, and discrete mathematics");
@@ -83,10 +100,14 @@ public class DataSeeder implements CommandLineRunner {
         }
 
         if (studentRepository.count() == 0 && !userRepository.existsByUsername("student")) {
+            if (sampleStudentPassword == null || sampleStudentPassword.isBlank()) {
+                log.warn("Skipping sample student seed: SAMPLE_STUDENT_PASSWORD is not set in .env");
+                return;
+            }
             User studentUser = new User();
             studentUser.setUsername("student");
             studentUser.setEmail("cst21001@std.uwu.ac.lk");
-            studentUser.setPassword(passwordEncoder.encode("student123"));
+            studentUser.setPassword(passwordEncoder.encode(sampleStudentPassword));
             studentUser.setRole(Role.STUDENT);
             studentUser.setIsActive(true);
             studentUser.setMustChangePassword(false);
